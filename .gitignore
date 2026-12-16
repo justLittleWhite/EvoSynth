@@ -1,0 +1,45 @@
+# Large persona shards and index caches
+data/personhub/elite_personas.part4.jsonl
+data/personhub/*.offsets_1m.npy
+data/personhub/*.offsets.npy
+
+# Runtime outputs
+outputs/
+runs/
+tmp/
+infer_results/
+*.log
+*.pid
+*.out
+checkpoint.json
+coverage.json
+coverage.json.bak
+coverage.json.lock
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# capability_split local artifacts
+capability_split/.venv/
+capability_split/__pycache__/
+capability_split/*.py[cod]
+capability_split/out/
+
+# Local configs and secrets
+.env
+configs/*.yaml
+!configs/*.example.yaml
+*_api_key*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+Untitled
+tests/

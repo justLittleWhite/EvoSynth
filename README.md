@@ -1,0 +1,134 @@
+![EvoSynth logo](assets/evosynth-logo.png)
+
+# EvoSynth: Self-Evolving Data Synthesis for Tool-Use Agents via Capability Diagnosis
+
+[![arXiv](https://img.shields.io/badge/arXiv-TBD-b31b1b.svg)]()
+[![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](LICENSE)
+
+> 🎯 **EvoSynth** is a self-evolving, environment-free framework for synthesizing tool-use trajectories. It diagnoses benchmark failures, evolves a Hierarchical Capability Evolution Tree (HCET), materializes compact controlled worlds, and continuously curates targeted supervision for tool-using agents.
+
+![EvoSynth overview](assets/overview.png)
+
+## ✨ Highlights
+- **Execution-Free Synthesis:** Generates multi-step tool-using trajectories directly from MCP schemas without deploying live backends or building executable sandboxes.
+- **Consistent World Simulation:** Pairs a World Simulator with observation caching to keep simulated tool responses coherent across 535 MCP servers and 3,592 tools.
+- **Diagnosis-Driven Evolution (HCET):** Updates the capability tree from benchmark failures after each round, expanding recurring weaknesses into child nodes and shifting synthesis quotas away from mastered archetypes.
+- **Strong Benchmark Gains:** Improves MCP-Atlas Pass@75 (+14.96) and MCP-Universe (+7.19) over two evolution rounds, outperforming existing synthesis baselines with zero-shot out-of-domain transfer.
+
+## 📊 Results
+
+Main results on agentic tool-use benchmarks.
+
+![EvoSynth results on agentic tool-use benchmarks](assets/results.png)
+
+## 🚀 Getting Started
+
+### 1. Installation
+
+Python 3.10 or newer is required:
+
+```bash
+git clone https://github.com/justLittleWhite/EvoSynth.git
+cd EvoSynth
+uv sync
+uv pip install -e . --no-build-isolation --no-deps
+```
+
+Alternatively:
+
+```bash
+pip install -e .
+```
+
+Install the optional SFT dependency with `pip install -e '.[sft]'`.
+
+### 2. Configure model APIs
+
+Copy the environment template and configure model endpoints and API-key file paths:
+
+```bash
+cp .env.example .env
+```
+
+The scripts use OpenAI-compatible APIs. The synthesis and world models may use different endpoints.
+
+## 📁 Project Structure
+
+```text
+EvoSynth/
+├── src/evosynth/task_gen/       # Task synthesis, world construction, and validation
+├── src/evosynth/task_infer/     # Teacher rollout, rewards, and judging
+├── src/evosynth/feedback/       # Failure diagnosis and supply-demand auditing
+├── src/evosynth/utils/          # API, configuration, message, and path utilities
+├── capability_split/             # Benchmark capability extraction and grouping
+├── prompts/                       # Synthesis, inference, audit, and MCP prompts
+├── configs/mcp_pool.json          # MCP server and tool pool
+├── scripts/                       # End-to-end and debugging scripts
+├── data/                          # Persona and other input data
+└── outputs/                       # Local generated artifacts
+```
+
+### 3. Split benchmark capabilities
+
+```bash
+uv run python -m capability_split.run_split \
+  --benchmark your-benchmark \
+  --tasks /path/to/tasks.csv \
+  --field PROMPT \
+  --out outputs/capabilities.json \
+  --model "$CAPABILITY_SPLIT_MODEL" \
+  --base-url "$CAPABILITY_SPLIT_BASE_URL" \
+  --api-key-file "$CAPABILITY_SPLIT_API_KEY_FILE"
+```
+
+The output contains `archetype`, `archetype_desc`, and `verify`. See [capability_split/README.md](capability_split/README.md) for input formats and pipeline details.
+
+### 4. Synthesize tasks
+
+Prepare `configs/mcp_pool.json` and a capability file, then run:
+
+```bash
+bash scripts/generate_tasks.sh
+```
+
+Common settings can be overridden with environment variables such as `COUNT`, `WORKERS`, `SEED_START`, `SYNTHESIS_MODEL`, `EVOSYNTH_WORLD_MODEL`, and `EVOSYNTH_OUTPUT_ROOT`.
+
+### 5. Roll out and judge
+
+Run the teacher model over generated tasks:
+
+```bash
+bash scripts/rollout_tasks.sh
+```
+
+The rollout entry point supports `--stage infer`, `--stage judge`, and `--stage all`. Completed results are skipped by default so interrupted runs can resume.
+
+### 6. Run feedback and fill quotas
+
+Provide normalized external evaluation records and run:
+
+```bash
+bash scripts/run_feedback.sh
+```
+
+To generate additional tasks until per-capability quotas are met:
+
+```bash
+bash scripts/fill_quota.sh
+```
+
+See [src/evosynth/feedback/README.md](src/evosynth/feedback/README.md) for the record schema.
+
+
+## Acknowledgments
+
+The MCP world-model system prompt in `prompts/mcp/system_prompt.txt` is adapted from Qwen-AgentWorld.
+
+## Citation
+
+<!-- Add the project BibTeX citation here. -->
+
+## License
+
+This project is licensed under the **Apache License 2.0**. See the [LICENSE](LICENSE) file for details.
+
